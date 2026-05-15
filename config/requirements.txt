@@ -1,0 +1,15 @@
+affine
+folium
+geopandas
+gurobipy
+numpy
+pandas
+plotly
+pyproj
+python_igraph
+rapidfuzz
+rasterio
+scikit_learn
+scipy
+Shapely
+tqdm
