@@ -74,7 +74,7 @@ def _reason_to_color(sa_reason):
 
 
 def _build_progress_series(moves, init_cost):
-    """Reconstruct per-iteration cost series from the raw move list.
+    """Build per-iteration cost series from the raw move list.
 
     Iterates over all accepted operator moves and shaking events and builds
     three parallel series used by fctn plot_obj_vals:
@@ -83,6 +83,9 @@ def _build_progress_series(moves, init_cost):
       at every accepted event.
     - Colored dot markers at every accepted event.
     - Shaking event metadata for the vertical dashed lines.
+
+    Uses recorded current costs where available, falling back to deltas for
+    older histories.
 
     Parameters
     ----------
@@ -111,6 +114,8 @@ def _build_progress_series(moves, init_cost):
         Iteration indices at which shaking occurred (for vertical lines).
     shaking_texts : list of str
         Hover texts for the shaking vertical-line trace.
+    used_deltas : bool
+        Whether any plotted cost was reconstructed from a delta.
     """
     current_cost = init_cost
 
@@ -125,6 +130,7 @@ def _build_progress_series(moves, init_cost):
 
     shaking_iters = []
     shaking_texts = []
+    used_deltas = False
 
     for move in moves:
         it = move["iter"]
@@ -134,8 +140,11 @@ def _build_progress_series(moves, init_cost):
 
         if operator == "shaking":
             # 1. Shaking unconditionally changes the current solution
-            if delta is not None:
+            if move.get("current_cost") is not None:
+                current_cost = move["current_cost"]
+            elif delta is not None:
                 current_cost += delta
+                used_deltas = True
             line_iters.append(it)
             line_costs.append(current_cost)
 
@@ -153,8 +162,12 @@ def _build_progress_series(moves, init_cost):
             accepted = move.get("sa_accepted", False)
             sa_reason = move.get("sa_reason", "")
 
-            if accepted and delta is not None:
-                current_cost += delta
+            if accepted and (move.get("current_cost") is not None or delta is not None):
+                if move.get("current_cost") is not None:
+                    current_cost = move["current_cost"]
+                else:
+                    current_cost += delta
+                    used_deltas = True
                 line_iters.append(it)
                 line_costs.append(current_cost)
 
@@ -162,10 +175,14 @@ def _build_progress_series(moves, init_cost):
                 dot_costs.append(current_cost)
                 dot_colors.append(_reason_to_color(sa_reason))
                 dot_texts.append(f"Iter {it} | {operator} | Δ = {delta_str} | {sa_reason}")
+            elif not accepted and move.get("current_cost") is not None and move["current_cost"] != current_cost:
+                current_cost = move["current_cost"]
+                line_iters.append(it)
+                line_costs.append(current_cost)
 
     return (line_iters, line_costs,
             dot_iters, dot_costs, dot_colors, dot_texts,
-            shaking_iters, shaking_texts)
+            shaking_iters, shaking_texts, used_deltas)
 
 
 def _decimate_line(line_iters, line_costs):
@@ -576,9 +593,9 @@ def plot_obj_vals(vns_history, fig):
         - best_sol         : dict with cost and found_at_iter
         - moves            : list of move dicts
 
-        Each move dict has at minimum iter, operator, and
-        obj_delta.  Non-shaking entries also carry sa_accepted and
-        sa_reason.  Shaking entries use operator == "shaking" and
+        Each move dict has at minimum iter, operator, and obj_delta, and
+        new histories also have current_cost. Non-shaking entries carry
+        sa_accepted and sa_reason. Shaking entries use operator == "shaking" and
         have no sa_accepted key.
     fig : go.Figure
         Plotly figure to add traces to.
@@ -593,10 +610,10 @@ def plot_obj_vals(vns_history, fig):
     best_cost = vns_history["best_sol"]["cost"]
     best_iter = vns_history["best_sol"]["found_at_iter"]
 
-    # 1. Reconstruct per-iteration cost series from the raw move list
+    # 1. Build per-iteration cost series from the raw move list
     (line_iters, line_costs,
      dot_iters, dot_costs, dot_colors, dot_texts,
-     shaking_iters, shaking_texts) = _build_progress_series(moves, init_cost)
+     shaking_iters, shaking_texts, used_deltas) = _build_progress_series(moves, init_cost)
 
     # 2. Decimate the connecting line to limit file size and render time
     line_iters, line_costs = _decimate_line(line_iters, line_costs)
@@ -650,6 +667,13 @@ def plot_obj_vals(vns_history, fig):
             borderwidth=1,
         ),
     )
+
+    if used_deltas:
+        fig.add_annotation(
+            text="Some objective values were reconstructed from deltas and may be inaccurate.",
+            xref="paper", yref="paper", x=0, y=1, xanchor="left", yanchor="top",
+            showarrow=False, bgcolor="white", bordercolor="black", borderwidth=1,
+        )
 
     return fig
 

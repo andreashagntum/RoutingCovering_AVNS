@@ -304,6 +304,7 @@ def adaptive_vns(covering, data_instance, operator_set, lsopt_rule,
                     assert (replay_moves[0]["iter"] == iter_cnt
                             and replay_moves[0]["operator"] == "shaking")
                     replay_shaking_delta = replay_moves[0]["obj_delta"]
+                    replay_shaking_has_current_cost = "current_cost" in replay_moves[0]
                     replay_shaking_status = replay_moves[0]["operator_result"]
                     replay_moves.pop(0)
 
@@ -319,18 +320,23 @@ def adaptive_vns(covering, data_instance, operator_set, lsopt_rule,
                     shaking_neighborhood = (shaking_neighborhood + 1) % len(constructive_shaking_probs)
 
                 # 6.2.4 Execute shaking (perturb best solution and repair)
+                previous_current_cost = current_solution.cost
                 current_solution, shake_delta, shaking_status = shake_constructive_heur(data_instance, best_solution, dm, cm,
                                                                                         cc, cd, ff, ccc, node_cap, indices,
                                                                                         shaking_neighborhood, constructive_shaking_probs,
                                                                                         shaking_heur_iter_cnt, rng_shaking, print_info, debug)
+                current_shake_delta = current_solution.cost - previous_current_cost
 
                 # 6.2.5 Record shaking step in history
                 vns_history["moves"].append({"iter": iter_cnt, "operator": "shaking","operator_result": shaking_status,
-                                             "obj_delta": shake_delta})
+                                             "obj_delta": current_shake_delta, "current_cost": current_solution.cost})
 
                 # 6.2.6 In replay mode: verify shaking delta matches the recorded value
                 if replay:
-                    assert abs(replay_shaking_delta - shake_delta) < 1e-4 and shaking_status == replay_shaking_status
+                    # Older histories recorded the delta relative to the best solution: consider this here
+                    # todo remove backwards compatibility after new runs are finalized
+                    expected_delta = current_shake_delta if replay_shaking_has_current_cost else shake_delta
+                    assert abs(replay_shaking_delta - expected_delta) < 1e-4 and shaking_status == replay_shaking_status
 
                 # 6.2.7 Reset best-since-last-shaking flag and update incumbent
                 found_new_best_sol_since_last_shaking = False
@@ -470,7 +476,8 @@ def adaptive_vns(covering, data_instance, operator_set, lsopt_rule,
             # 6.12 Append iteration record to VNS history
             vns_history["moves"].append({"iter": iter_cnt, "operator": operator_id, "operator_result": status,
                                          "obj_delta": best_delta, "temperature": curr_temperature,
-                                         "sa_accepted": solution_accepted, "sa_reason": reason})
+                                         "sa_accepted": solution_accepted, "sa_reason": reason,
+                                         "current_cost": current_solution.cost})
 
             # 6.13 Cool temperature based on elapsed CPU time
             t_curr = time.process_time() - t_start

@@ -158,11 +158,11 @@ def main():
     # The full instance path is constructed as:
     #   instance_path / instance_type / inst_name          (non-AFG)
     #   instance_path / instance_type / Instances / inst_name  (AFG)
-    instance_path = f"{os.getcwd()}/RoutingCovering_Instances"
+    instance_path = f"E:/CTLRP/RoutingCovering_Instances"
 
     # 4.4 output_path: base directory for result files. A subdirectory named
     # after inst_name is created automatically by call_adaptive_vns.
-    output_path = f"{os.getcwd()}/Output/{instance_type}"
+    output_path = f"E:/CTLRP/Output/{instance_type}"
 
     # -------------------------------------------------------------------------
     # 5. Replay configuration

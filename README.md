@@ -28,7 +28,7 @@ The algorithm operates in three phases:
 
 An **adaptive operator selection** mechanism tracks each operator's historical performance using a smoothed scoring system and biases future selections toward operators that have recently yielded improvements. A **tabu simulated annealing** criterion controls solution acceptance, allowing non-improving moves to be accepted with a temperature-dependent probability while a tabu list prevents cycling.
 
-**3. Shaking.** When the local search stagnates, a destroy-and-repair shaking step perturbs the current solution by removing fractions of customers, facilities, and depots, then rebuilding feasibility using the constructive heuristic. The intensity of the perturbation is gradually increased across consecutive shaking steps, and reset whenever a new best solution is found.
+**3. Shaking.** When the local search stagnates, a destroy-and-repair shaking step perturbs the best solution by removing fractions of customers, facilities, and depots, then rebuilding feasibility using the constructive heuristic. The intensity of the perturbation is gradually increased across consecutive shaking steps, and reset whenever a new best solution is found.
 
 For a detailed description of all algorithm components, refer to Section 4 of the paper and the docstrings of the individual source files.
 
@@ -103,6 +103,8 @@ conda env create --file config/scrp_avns.yaml
 ### Running the AVNS
 
 The main entry point is `experiments/run.py`. Input arguments — including the instance set, instance directory, output directory, runtime limit, and number of runs — are configured directly in the `__main__` block of that file. The hyperparameter configurations for each instance set are defined in the corresponding file under `experiments/parameter_configs/`.
+
+VNS histories record the current objective after each operator and shaking step. Progress plots use these recorded values; older histories without them are reconstructed from deltas and display an accuracy disclaimer. Shaking deltas in new histories are relative to the preceding current solution; older replay histories retain their original best-solution-relative interpretation.
 
 ### MIP Formulation
 

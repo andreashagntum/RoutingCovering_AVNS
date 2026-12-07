@@ -3,7 +3,7 @@
 ############### global variables that are not tuned by hyperparameter study################
 print_info = False
 compute_measures = True
-no_runs = 5
+no_runs = 1
 improve_delta = 10**10 # acceptance criteria during LS operator execution. We want to also keep non-improving moves -> set to large positive
 t_max = 180 # maximum runtime of heuristic (in seconds)
 construction_heur_iter_cnt = 200  # no. of times constructive heuristic should be called
