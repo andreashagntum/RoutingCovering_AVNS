@@ -482,7 +482,7 @@ def adaptive_vns(covering, data_instance, operator_set, lsopt_rule,
                                                       no_iterations_without_new_best_sol, max_iterations_without_new_best_sol)
 
             # 6.15 Force shaking if all neighborhood operators are exhausted (tabu or infeasible)
-            if len(tried_operators) == len(neighborhood_structure):
+            if len(tried_operators) == len(operator_set):
                 shake = True
                 print("All operators in current layer are either infeasible or returned "
                       "tabu moves. Forcing shaking step.")

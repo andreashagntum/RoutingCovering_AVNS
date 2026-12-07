@@ -278,6 +278,7 @@ class ConstructiveShakeHeuristic:
                     facility_customer_cover[j].append(c2)
                     facility_demand[j] += cust_demand[c2]
                     del num_cust_assignments[c2]
+                    del num_cust_assignments_total[c2]
                 else:
                     # c2 did not fit; remember it to update its option count below
                     not_j_assigned.append(c2)
@@ -472,7 +473,7 @@ class ConstructiveShakeHeuristic:
                 opened_depots.add(d)
                 # 1.5.1 Recompute distance now that the depot bookends are included
                 if dm is None:
-                    route_objf_only_routing(routes[route_idx], cm)   # Return value discarded
+                    distance_per_route[route_idx] = route_objf_only_routing(routes[route_idx], cm)
                 else:
                     distance_per_route[route_idx] = route_objf_only_routing(routes[route_idx], dm)
 
@@ -544,7 +545,7 @@ class ConstructiveShakeHeuristic:
 
                 # 2.3.4 Find the cheapest insertion position for facil in the current route
                 if dm is None:
-                    insertion_idx, delta = min(
+                    insertion_idx, delta_dist = min(
                         [(idx,
                           - cm[routes[route_idx][idx - 1], routes[route_idx][idx]]
                           + cm[routes[route_idx][idx - 1], facil]
@@ -553,7 +554,7 @@ class ConstructiveShakeHeuristic:
                         key=lambda x: x[1],
                     )
                 else:
-                    insertion_idx, delta = min(
+                    insertion_idx, delta_dist = min(
                         [(idx,
                           - dm[routes[route_idx][idx - 1], routes[route_idx][idx]]
                           + dm[routes[route_idx][idx - 1], facil]
@@ -563,13 +564,6 @@ class ConstructiveShakeHeuristic:
                     )
 
                 # 2.3.5 Check q constraint
-                delta = (- cm[routes[route_idx][-2], routes[route_idx][-1]]
-                         + cm[routes[route_idx][-2], facil]
-                         + cm[facil, routes[route_idx][-1]])
-                delta_dist = (delta if dm is None else
-                              - dm[routes[route_idx][-2], routes[route_idx][-1]]
-                              + dm[routes[route_idx][-2], facil]
-                              + dm[facil, routes[route_idx][-1]])
                 if distance_per_route[route_idx] + delta_dist > data.q:
                     continue
 

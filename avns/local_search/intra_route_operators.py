@@ -135,7 +135,7 @@ def do_2opt_move(route, dm, cm, q, strategy, best_delta):
             delta_dist = dm[a, c] + dm[b, d] - dm[a, b] - dm[c, d] if dm is not None else delta
 
             # 4.3 If move satisfies q constraint and is the best found so far: store it
-            if route_distance + delta <= q and delta + S_EPS < best_delta:
+            if route_distance + delta_dist <= q and delta + S_EPS < best_delta:
                 best_move = (i, j)
                 best_delta = delta
                 if strategy == LSOPT.FIRST_ACCEPT:

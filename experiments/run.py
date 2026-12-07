@@ -68,9 +68,9 @@ def main():
         "do_2optstar_move":                do_2optstar_move,
         "do_cross_string_move":            do_cross_string_move,
         "do_depot_ip_move":                do_depot_ip_move,
-        "do_greedy_string_iterated5_move": do_facility_string_replacement5_move,
-        "do_greedy_string_iterated3_move": do_facility_string_replacement3_move,
-        "do_greedy_string_iterated1_move": do_facility_string_replacement1_move,
+        "do_facility_string_replacement5_move": do_facility_string_replacement5_move,
+        "do_facility_string_replacement3_move": do_facility_string_replacement3_move,
+        "do_facility_string_replacement1_move": do_facility_string_replacement1_move,
     }
 
     # 1.2 neighborhood_structure: subset of operator_set keys that are eligible
@@ -87,9 +87,9 @@ def main():
         "do_cross_string_move",
         "do_2point_move",
         "do_depot_ip_move",
-        "do_greedy_string_iterated5_move",
-        "do_greedy_string_iterated3_move",
-        "do_greedy_string_iterated1_move",
+        "do_facility_string_replacement5_move",
+        "do_facility_string_replacement3_move",
+        "do_facility_string_replacement1_move",
     ]
 
     # 1.3 apply_strategy: whether to apply the first improving route combination

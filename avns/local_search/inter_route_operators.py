@@ -396,7 +396,7 @@ def do_2optstar_move(route1_data, route2_data, dm, cm, p, q, ca, ccc, d,
         route2_data.update_auxiliary_data(dm, cm, d)
 
     # 3. Two single-facility routes from the same depot cannot be changed by 2-opt*
-    if len(route1_data.route) == 3 and len(route1_data.route) == 3:
+    if len(route1_data.route) == 3 and len(route2_data.route) == 3:
         return None, None, None, None, None
 
     best_move = None
